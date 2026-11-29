@@ -85,7 +85,7 @@ export const AGENT_TYPE_BLURB: Record<AgentType, string> = {
   airline_crate:
     "Selects a flight and CR-82 crate size that satisfy IATA LAR, airline breed rules, and temperature embargoes for the corridor and target date.",
   endorsement:
-    "Coordinates the 10-day endorsement window: schedules the MOCCAE / APHA endorsement, submits paperwork, tracks courier return.",
+    "Coordinates the 10-day endorsement window: schedules the origin-country government endorsement (MOCCAE / APHA / USDA APHIS / AQIS / CFIA), submits paperwork, tracks courier return.",
   status_watchdog:
     "Portfolio sweeper. Deterministic pre-filter + Sonnet per-case reasoning; routes stale cases to the exception handler or human operator.",
   exception_handler:

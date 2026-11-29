@@ -9,7 +9,7 @@ export const ENDORSEMENT: AgentDefinition = validateAgent({
   model: "claude-sonnet-4-6",
   user_facing_label: "Endorsement Office",
   description:
-    "Coordinates the 10-day endorsement window: schedules the government endorsement, submits paperwork to MOCCAE / APHA, and tracks courier return of the stamped health certificate.",
+    "Coordinates the 10-day endorsement window: schedules the origin-country government endorsement (MOCCAE / APHA / USDA APHIS / AQIS / CFIA), submits the health certificate, and tracks courier return of the stamped original.",
   prompt_path: "lib/prompts/endorsement.md",
   tools: [
     {
@@ -35,7 +35,7 @@ export const ENDORSEMENT: AgentDefinition = validateAgent({
     {
       name: "schedule_endorsement",
       description:
-        "Terminal: schedule the endorsement with the destination-country authority. The date must fall inside the 10-day pre-flight window.",
+        "Terminal: schedule the endorsement with the origin-country authority (the one that governs the vet who signed the certificate). The date must fall inside the 10-day pre-flight window.",
       input_schema: {
         type: "object",
         properties: {
