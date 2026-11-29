@@ -10,7 +10,12 @@ export type AgentType =
   | "auditor"
   | "comms"
   | "synthesizer"
-  | "specialist";
+  | "specialist"
+  | "vet_network"
+  | "airline_crate"
+  | "endorsement"
+  | "status_watchdog"
+  | "exception_handler";
 
 export type AgentTypeTone = "amber" | "go" | "ping" | "neutral";
 
@@ -32,9 +37,14 @@ export const AGENT_TYPE_ORDER: Record<AgentType, number> = {
   document: 2,
   compliance: 3,
   auditor: 4,
-  comms: 5,
-  synthesizer: 6,
-  specialist: 7,
+  vet_network: 5,
+  airline_crate: 6,
+  endorsement: 7,
+  comms: 8,
+  synthesizer: 9,
+  specialist: 10,
+  status_watchdog: 11,
+  exception_handler: 12,
 };
 
 export const AGENT_TYPE_TONE: Record<AgentType, AgentTypeTone> = {
@@ -42,7 +52,12 @@ export const AGENT_TYPE_TONE: Record<AgentType, AgentTypeTone> = {
   synthesizer: "amber",
   specialist: "amber",
   auditor: "ping",
+  status_watchdog: "ping",
+  exception_handler: "ping",
   compliance: "go",
+  vet_network: "go",
+  airline_crate: "go",
+  endorsement: "go",
   intake: "neutral",
   document: "neutral",
   comms: "neutral",
@@ -65,6 +80,16 @@ export const AGENT_TYPE_BLURB: Record<AgentType, string> = {
     "Self-extension. Compiles a parameterized template into a runtime specialist when a case opens for an uncovered country.",
   specialist:
     "Synthesized at runtime by the Synthesizer. Country-scoped compliance variant that inherits the compliance loop with a jurisdiction-specific prompt.",
+  vet_network:
+    "Matches the case to an approved vet and proposes the microchip / vaccine / titer / endorsement appointments the assessment requires.",
+  airline_crate:
+    "Selects a flight and CR-82 crate size that satisfy IATA LAR, airline breed rules, and temperature embargoes for the corridor and target date.",
+  endorsement:
+    "Coordinates the 10-day endorsement window: schedules the MOCCAE / APHA endorsement, submits paperwork, tracks courier return.",
+  status_watchdog:
+    "Portfolio sweeper. Deterministic pre-filter + Sonnet per-case reasoning; routes stale cases to the exception handler or human operator.",
+  exception_handler:
+    "Computes a remediation path for a flagged case. Prefers the least-disruptive fix; escalates only when liability or welfare is at stake.",
 };
 
 const FALLBACK_ORDER = 99;
