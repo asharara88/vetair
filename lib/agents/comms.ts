@@ -3,6 +3,12 @@
 // blocks free-text regulatory advice. Tone is warm, never breezy.
 
 import { type AgentDefinition, validateAgent } from "./types";
+import {
+  ACKNOWLEDGE_AND_WAIT_TOOL,
+  COMMS_CHANNELS,
+  COMMS_CHANNELS_DOC_REQUEST,
+  DOCUMENT_KIND_COMPLIANCE,
+} from "./shared-tools";
 
 export const COMMS: AgentDefinition = validateAgent({
   name: "comms",
@@ -42,7 +48,7 @@ export const COMMS: AgentDefinition = validateAgent({
         type: "object",
         properties: {
           case_id: { type: "string" },
-          channel: { type: "string", enum: ["whatsapp", "email", "sms"] },
+          channel: { type: "string", enum: [...COMMS_CHANNELS] },
           body: { type: "string" },
           cited_rules: {
             type: "array",
@@ -60,24 +66,13 @@ export const COMMS: AgentDefinition = validateAgent({
         type: "object",
         properties: {
           case_id: { type: "string" },
-          channel: { type: "string", enum: ["whatsapp", "email"] },
-          kind: {
-            type: "string",
-            enum: ["rabies", "microchip", "passport", "vet_records", "import_permit", "endorsement"],
-          },
+          channel: { type: "string", enum: [...COMMS_CHANNELS_DOC_REQUEST] },
+          kind: { type: "string", enum: [...DOCUMENT_KIND_COMPLIANCE] },
         },
         required: ["case_id", "channel", "kind"],
       },
     },
-    {
-      name: "acknowledge_and_wait",
-      description: "Terminal: yield without sending. Use when the assessment is final and no owner-facing nudge is needed.",
-      input_schema: {
-        type: "object",
-        properties: { reason: { type: "string" } },
-        required: ["reason"],
-      },
-    },
+    ACKNOWLEDGE_AND_WAIT_TOOL,
   ],
   terminal_tools: ["send_outbound", "request_document", "acknowledge_and_wait"],
   budget: { max_turns: 4, max_input_tokens: 30_000 },
