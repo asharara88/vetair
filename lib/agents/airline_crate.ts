@@ -115,17 +115,21 @@ export const AIRLINE_CRATE: AgentDefinition = validateAgent({
     {
       name: "size_crate",
       description:
-        "Deterministic CR-82 sizing: A (length), B (height standing), C (width across shoulders), D (height at shoulder). Returns the smallest legal class and interior dimensions in cm.",
+        "Deterministic CR-82 sizing per IATA LAR: A (length nose to tail root), B (floor to elbow joint), C (width across shoulders), D (floor to top of head or ear tip, standing). Returns the smallest legal class and interior dimensions in cm.",
       input_schema: {
         type: "object",
         properties: {
           species: { type: "string" },
           breed: { type: "string" },
           weight_kg: { type: "number", minimum: 0.1 },
-          a_cm: { type: "number", description: "Length nose to root of tail." },
-          b_cm: { type: "number", description: "Height from floor to top of head/ear standing." },
-          c_cm: { type: "number", description: "Width across shoulders." },
-          d_cm: { type: "number", description: "Height from floor to shoulder." },
+          a_cm: { type: "number", description: "Length from tip of nose to root of tail." },
+          b_cm: { type: "number", description: "Height from floor to elbow joint while standing." },
+          c_cm: { type: "number", description: "Width across the widest point of the shoulders." },
+          d_cm: {
+            type: "number",
+            description:
+              "Height from floor to top of head while standing, or to the tip of the ear for breeds with erect ears — whichever is higher.",
+          },
         },
         required: ["species", "weight_kg"],
       },
