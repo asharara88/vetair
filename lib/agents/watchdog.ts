@@ -30,6 +30,20 @@ export const WATCHDOG: AgentDefinition = validateAgent({
       },
     },
     {
+      name: "read_country_rules",
+      description:
+        "Read the authoritative country_rules set for the case corridor + species. Required to verify that requirement_codes cited by other agents are not invented.",
+      input_schema: {
+        type: "object",
+        properties: {
+          origin: { type: "string" },
+          destination: { type: "string" },
+          species: { type: "string" },
+        },
+        required: ["origin", "destination", "species"],
+      },
+    },
+    {
       name: "read_assessment",
       description:
         "Read the latest compliance assessment (verdict, summary, cited_rules, requirements_missing).",
