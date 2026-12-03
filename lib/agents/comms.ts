@@ -3,6 +3,7 @@
 // blocks free-text regulatory advice. Tone is warm, never breezy.
 
 import { type AgentDefinition, validateAgent } from "./types";
+import { ACKNOWLEDGE_AND_WAIT_TOOL } from "./shared-tools";
 
 export const COMMS: AgentDefinition = validateAgent({
   name: "comms",
@@ -70,13 +71,8 @@ export const COMMS: AgentDefinition = validateAgent({
       },
     },
     {
-      name: "acknowledge_and_wait",
+      ...ACKNOWLEDGE_AND_WAIT_TOOL,
       description: "Terminal: yield without sending. Use when the assessment is final and no owner-facing nudge is needed.",
-      input_schema: {
-        type: "object",
-        properties: { reason: { type: "string" } },
-        required: ["reason"],
-      },
     },
   ],
   terminal_tools: ["send_outbound", "request_document", "acknowledge_and_wait"],

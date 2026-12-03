@@ -8,6 +8,9 @@ export type AgentType =
   | "document"
   | "compliance"
   | "auditor"
+  | "vet_network"
+  | "airline_crate"
+  | "endorsement"
   | "comms"
   | "synthesizer"
   | "specialist";
@@ -32,9 +35,12 @@ export const AGENT_TYPE_ORDER: Record<AgentType, number> = {
   document: 2,
   compliance: 3,
   auditor: 4,
-  comms: 5,
-  synthesizer: 6,
-  specialist: 7,
+  vet_network: 5,
+  airline_crate: 6,
+  endorsement: 7,
+  comms: 8,
+  synthesizer: 9,
+  specialist: 10,
 };
 
 export const AGENT_TYPE_TONE: Record<AgentType, AgentTypeTone> = {
@@ -45,6 +51,9 @@ export const AGENT_TYPE_TONE: Record<AgentType, AgentTypeTone> = {
   compliance: "go",
   intake: "neutral",
   document: "neutral",
+  vet_network: "neutral",
+  airline_crate: "neutral",
+  endorsement: "neutral",
   comms: "neutral",
 };
 
@@ -59,6 +68,12 @@ export const AGENT_TYPE_BLURB: Record<AgentType, string> = {
     "Primary compliance voice. Reasons over case data + country rules; emits an assessment with citations and missing requirements.",
   auditor:
     "Adversarial reviewer. Re-reads the compliance assessment with reverse framing and either concurs or dissents with challenges.",
+  vet_network:
+    "Matches the owner to an approved vet and books the procedures that drive compliance (microchip, rabies, titer, endorsement). Proposes dates for the consensus timeline round.",
+  airline_crate:
+    "Selects a feasible route and crate per IATA LAR. Checks CR-82 sizing and the destination's live-animal temperature embargo window.",
+  endorsement:
+    "Manages the pre-flight government endorsement window (MOCCAE / APHA / USDA-APHIS). Sequences vet handoff, courier dispatch, and authority acknowledgement.",
   comms:
     "Outbound owner communication. Citation-enforced WhatsApp + email; never invents requirements, always grounds in cited rules.",
   synthesizer:

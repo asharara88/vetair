@@ -2,6 +2,7 @@
 // Reads the queue, decides which agent runs next, enforces the per-case budget.
 
 import { type AgentDefinition, validateAgent } from "./types";
+import { ACKNOWLEDGE_AND_WAIT_TOOL } from "./shared-tools";
 
 export const ORCHESTRATOR: AgentDefinition = validateAgent({
   name: "orchestrator",
@@ -76,13 +77,8 @@ export const ORCHESTRATOR: AgentDefinition = validateAgent({
       },
     },
     {
-      name: "acknowledge_and_wait",
+      ...ACKNOWLEDGE_AND_WAIT_TOOL,
       description: "Terminal: yield the loop without dispatch (e.g. waiting on owner reply).",
-      input_schema: {
-        type: "object",
-        properties: { reason: { type: "string" } },
-        required: ["reason"],
-      },
     },
   ],
   terminal_tools: ["dispatch_to_agent", "escalate_to_human", "close_case", "acknowledge_and_wait"],
