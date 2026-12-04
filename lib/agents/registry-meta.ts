@@ -10,7 +10,10 @@ export type AgentType =
   | "auditor"
   | "comms"
   | "synthesizer"
-  | "specialist";
+  | "specialist"
+  | "vet_network"
+  | "airline_crate"
+  | "endorsement";
 
 export type AgentTypeTone = "amber" | "go" | "ping" | "neutral";
 
@@ -33,8 +36,11 @@ export const AGENT_TYPE_ORDER: Record<AgentType, number> = {
   compliance: 3,
   auditor: 4,
   comms: 5,
-  synthesizer: 6,
-  specialist: 7,
+  vet_network: 6,
+  airline_crate: 7,
+  endorsement: 8,
+  synthesizer: 9,
+  specialist: 10,
 };
 
 export const AGENT_TYPE_TONE: Record<AgentType, AgentTypeTone> = {
@@ -46,6 +52,9 @@ export const AGENT_TYPE_TONE: Record<AgentType, AgentTypeTone> = {
   intake: "neutral",
   document: "neutral",
   comms: "neutral",
+  vet_network: "neutral",
+  airline_crate: "neutral",
+  endorsement: "neutral",
 };
 
 export const AGENT_TYPE_BLURB: Record<AgentType, string> = {
@@ -61,6 +70,12 @@ export const AGENT_TYPE_BLURB: Record<AgentType, string> = {
     "Adversarial reviewer. Re-reads the compliance assessment with reverse framing and either concurs or dissents with challenges.",
   comms:
     "Outbound owner communication. Citation-enforced WhatsApp + email; never invents requirements, always grounds in cited rules.",
+  vet_network:
+    "Matches the owner to an approved vet and books microchip, vaccine, titer, and endorsement appointments inside the legal window.",
+  airline_crate:
+    "Resolves IATA LAR carrier rules, sizes the CR-82 crate to the pet, and picks a route that clears cargo embargoes and temperature windows.",
+  endorsement:
+    "Drives the 7–10 day pre-flight endorsement window: schedules the vet visit, prepares MOCCAE/APHA submission, and tracks the courier.",
   synthesizer:
     "Self-extension. Compiles a parameterized template into a runtime specialist when a case opens for an uncovered country.",
   specialist:

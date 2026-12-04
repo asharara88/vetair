@@ -9,9 +9,23 @@ import { DOCUMENT } from "./document";
 import { COMPLIANCE } from "./compliance";
 import { AUDITOR } from "./auditor";
 import { COMMS } from "./comms";
+import { VET_NETWORK } from "./vet_network";
+import { AIRLINE_CRATE } from "./airline_crate";
+import { ENDORSEMENT } from "./endorsement";
 import { SYNTHESIZER } from "./synthesizer";
 
-export { ORCHESTRATOR, INTAKE, DOCUMENT, COMPLIANCE, AUDITOR, COMMS, SYNTHESIZER };
+export {
+  ORCHESTRATOR,
+  INTAKE,
+  DOCUMENT,
+  COMPLIANCE,
+  AUDITOR,
+  COMMS,
+  VET_NETWORK,
+  AIRLINE_CRATE,
+  ENDORSEMENT,
+  SYNTHESIZER,
+};
 export { SPECIALIST_TEMPLATE, buildSpecialist, type SpecialistParams } from "./specialist";
 export type { AgentDefinition, AgentTool, AgentBudget, ModelId } from "./types";
 export {
@@ -34,6 +48,9 @@ export const STATIC_AGENTS: readonly AgentDefinition[] = [
   COMPLIANCE,
   AUDITOR,
   COMMS,
+  VET_NETWORK,
+  AIRLINE_CRATE,
+  ENDORSEMENT,
   SYNTHESIZER,
 ] as const;
 
