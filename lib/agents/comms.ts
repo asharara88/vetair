@@ -3,6 +3,7 @@
 // blocks free-text regulatory advice. Tone is warm, never breezy.
 
 import { type AgentDefinition, validateAgent } from "./types";
+import { DOCUMENT_KINDS_COMPLIANCE, acknowledgeAndWaitTool } from "./shared-tools";
 
 export const COMMS: AgentDefinition = validateAgent({
   name: "comms",
@@ -61,23 +62,14 @@ export const COMMS: AgentDefinition = validateAgent({
         properties: {
           case_id: { type: "string" },
           channel: { type: "string", enum: ["whatsapp", "email"] },
-          kind: {
-            type: "string",
-            enum: ["rabies", "microchip", "passport", "vet_records", "import_permit", "endorsement"],
-          },
+          kind: { type: "string", enum: [...DOCUMENT_KINDS_COMPLIANCE] },
         },
         required: ["case_id", "channel", "kind"],
       },
     },
-    {
-      name: "acknowledge_and_wait",
-      description: "Terminal: yield without sending. Use when the assessment is final and no owner-facing nudge is needed.",
-      input_schema: {
-        type: "object",
-        properties: { reason: { type: "string" } },
-        required: ["reason"],
-      },
-    },
+    acknowledgeAndWaitTool(
+      "Terminal: yield without sending. Use when the assessment is final and no owner-facing nudge is needed.",
+    ),
   ],
   terminal_tools: ["send_outbound", "request_document", "acknowledge_and_wait"],
   budget: { max_turns: 4, max_input_tokens: 30_000 },
