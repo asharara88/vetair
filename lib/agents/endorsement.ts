@@ -1,7 +1,10 @@
 // Endorsement — drives the 7–10 day pre-flight endorsement window:
-// schedules the vet exam, assembles the submission package for the regulator
-// (MOCCAE / APHA / DEFRA / AQSIQ), hands it to the courier, and tracks it
-// until the stamped certificate is back in hand.
+// schedules the vet exam, assembles the submission package for the ORIGIN
+// country's export-endorsing authority (USDA for US exports, APHA for UK
+// exports, MOCCAE for UAE exports, …), hands it to the courier, and tracks
+// it until the stamped certificate is back in hand. The destination country's
+// rules set the WINDOW length; the origin country's authority does the
+// endorsement itself.
 
 import { type AgentDefinition, validateAgent } from "./types";
 
@@ -27,7 +30,7 @@ export const ENDORSEMENT: AgentDefinition = validateAgent({
     {
       name: "compute_endorsement_window",
       description:
-        "Compute the legal endorsement window for the destination authority. Returns `{ earliest, latest }` in ISO YYYY-MM-DD, relative to the flight date.",
+        "Compute the legal endorsement window the destination country's import rules impose. Returns `{ earliest, latest }` in ISO YYYY-MM-DD, relative to the flight date. (The window is destination-set; the submission still goes to the origin's authority.)",
       input_schema: {
         type: "object",
         properties: {
@@ -50,14 +53,15 @@ export const ENDORSEMENT: AgentDefinition = validateAgent({
     {
       name: "submit_to_authority",
       description:
-        "Non-terminal: submit the endorsement package to the destination authority (electronic where available, courier where not). Returns a submission_ref.",
+        "Non-terminal: submit the endorsement package to the ORIGIN country's export-endorsing authority (e.g. USDA for US exports, APHA for UK exports, MOCCAE for UAE exports). Electronic where available, courier where not. Returns a submission_ref.",
       input_schema: {
         type: "object",
         properties: {
           case_id: { type: "string" },
           authority: {
             type: "string",
-            enum: ["MOCCAE", "APHA", "DEFRA", "AQSIQ", "USDA"],
+            description: "Origin-country export-endorsing authority — never the destination's import regulator.",
+            enum: ["USDA", "APHA", "MOCCAE", "AQSIQ", "CFIA"],
           },
           submission_method: { type: "string", enum: ["electronic", "courier"] },
           courier: { type: "string" },
