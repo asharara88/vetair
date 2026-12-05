@@ -168,7 +168,8 @@ Deno.serve(async (req: Request) => {
           await supa.from("agent_messages").insert({ case_id: caseId, from_agent: "status_watchdog", to_agent: "human_operator", message_type: "notification", subject: `Stale case: ${ctx.case_number}`, payload: { ...r.payload, context: ctx }, source_run_id: runId });
         }
         // mark_benign → no write, just record outcome
-        outcomes.push({ case_number: sc.case_number, terminal: r.terminal, severity: r.payload.severity ?? r.payload.note ?? r.payload.reason });
+        // `detail` surfaces whichever field the terminal carried: severity (dispatch_exception / notify_operator) or reason/note (mark_benign).
+        outcomes.push({ case_number: sc.case_number, terminal: r.terminal, detail: r.payload.severity ?? r.payload.note ?? r.payload.reason });
       } catch (e) {
         outcomes.push({ case_number: sc.case_number, terminal: "error", error: String(e) });
       }
