@@ -12,7 +12,8 @@ export type AgentType =
   | "synthesizer"
   | "specialist"
   | "watchdog"
-  | "exception_handler";
+  | "exception_handler"
+  | "fulfillment";
 
 export type AgentTypeTone = "amber" | "go" | "ping" | "neutral";
 
@@ -37,8 +38,9 @@ export const AGENT_TYPE_ORDER: Record<AgentType, number> = {
   comms: 5,
   synthesizer: 6,
   specialist: 7,
-  watchdog: 8,
-  exception_handler: 9,
+  fulfillment: 8,
+  watchdog: 9,
+  exception_handler: 10,
 };
 
 export const AGENT_TYPE_TONE: Record<AgentType, AgentTypeTone> = {
@@ -52,6 +54,7 @@ export const AGENT_TYPE_TONE: Record<AgentType, AgentTypeTone> = {
   comms: "neutral",
   watchdog: "ping",
   exception_handler: "amber",
+  fulfillment: "go",
 };
 
 export const AGENT_TYPE_BLURB: Record<AgentType, string> = {
@@ -75,6 +78,8 @@ export const AGENT_TYPE_BLURB: Record<AgentType, string> = {
     "Portfolio sweep. Deterministic SQL pre-filter finds stale open cases; Sonnet decides per case whether to dispatch an exception, notify an operator, or mark benign.",
   exception_handler:
     "Remediation path on a flagged case. Prefers the least-disruptive fix: re-enqueue if just info arrived, plan + notify operator for concierge actions, reroute for cargo blockages, escalate when liability or welfare is at stake.",
+  fulfillment:
+    "Post-approval execution. Vet appointments, cargo flight + crate, and government endorsement window — each proposes a concrete plan for the operator to confirm.",
 };
 
 const FALLBACK_ORDER = 99;

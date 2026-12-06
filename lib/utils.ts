@@ -98,6 +98,13 @@ export const TERMINAL_TONE: Record<string, SignalTone> = {
   reroute_corridor: "amber",
   request_orchestrator_cycle: "amber",
   fail_exception: "stop",
+  // Fulfillment agents
+  propose_appointments: "go",
+  no_vet_available: "stop",
+  propose_booking: "go",
+  no_viable_route: "stop",
+  emit_endorsement_plan: "go",
+  flag_window_miss: "stop",
 };
 
 // Map an agent_runs row's (state, terminal_tool) to a pill tone + display label.
@@ -161,6 +168,9 @@ export const AGENT_META: Record<string, { label: string; color: string; short: s
   synthesizer:         { label: "Specialist Factory",   color: "#fbbe4c", short: "SYN" },
   status_watchdog:     { label: "Status Watchdog",      color: "#f87171", short: "WDG" },
   exception_handler:   { label: "Exception Handler",    color: "#fbbe4c", short: "EXC" },
+  vet_network:         { label: "Vet Network",          color: "#34d399", short: "VET" },
+  airline_crate:       { label: "Airline & Crate",      color: "#34d399", short: "AIR" },
+  endorsement:         { label: "Endorsement",          color: "#34d399", short: "END" },
 
   // Legacy / dramatized demo names
   intake_agent:        { label: "Intake Agent",         color: "#60a5fa", short: "INT" },
