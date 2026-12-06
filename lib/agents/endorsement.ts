@@ -1,7 +1,9 @@
-// Endorsement — handles the government endorsement window (MOCCAE for the
-// UAE, APHA for the UK, USDA-APHIS for the US). The health certificate must
-// be endorsed within the destination-country-specific window — typically
-// 7–10 days before departure — and then physically travel with the pet.
+// Endorsement — handles the government endorsement leg. The health
+// certificate must be endorsed by the ORIGIN country's competent authority
+// (MOCCAE for UAE exports, APHA for UK exports, USDA-APHIS for US exports,
+// etc.) inside a window whose length is set by the DESTINATION country's
+// import rules — typically 7–10 days before departure — and then physically
+// travel with the pet.
 //
 // This agent enforces timing, prepares the submission payload, tracks the
 // courier roundtrip, and flags any slip against the flight date.
@@ -14,7 +16,7 @@ export const ENDORSEMENT: AgentDefinition = validateAgent({
   model: "claude-sonnet-4-6",
   user_facing_label: "Endorsement",
   description:
-    "Owns the endorsement leg. Computes the destination-country window, prepares the submission, tracks the courier to and from the endorsing authority, and flags any slip that would miss the flight.",
+    "Owns the endorsement leg. Computes the pre-flight window (length set by the destination country's import rules), prepares the submission to the origin country's competent authority (USDA-APHIS, APHA, MOCCAE, etc.), tracks the courier to and from it, and flags any slip that would miss the flight.",
   prompt_path: "lib/prompts/endorsement.md",
   tools: [
     {
