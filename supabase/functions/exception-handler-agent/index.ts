@@ -13,6 +13,7 @@
 
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { ANTHROPIC_URL, ANTHROPIC_VERSION, computeCost } from "../_shared/anthropic.ts";
 
 const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY")!;
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -20,8 +21,6 @@ const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
 const MODEL = "claude-sonnet-4-6";
 const MAX_TURNS = 4;
-const INPUT_PRICE_PER_M = 3.0;
-const OUTPUT_PRICE_PER_M = 15.0;
 
 type JsonObj = Record<string, unknown>;
 const supa = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -96,8 +95,8 @@ Deno.serve(async (req: Request) => {
 
     for (let turn = 0; turn < MAX_TURNS; turn++) {
       const t0 = Date.now();
-      const apiResp = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST", headers: { "content-type": "application/json", "x-api-key": ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
+      const apiResp = await fetch(ANTHROPIC_URL, {
+        method: "POST", headers: { "content-type": "application/json", "x-api-key": ANTHROPIC_API_KEY, "anthropic-version": ANTHROPIC_VERSION },
         body: JSON.stringify({ model: MODEL, max_tokens: 1536, system: SYSTEM_PROMPT, tools: TOOLS, messages })
       });
       const latencyMs = Date.now() - t0;
@@ -108,7 +107,7 @@ Deno.serve(async (req: Request) => {
       }
       const resp = await apiResp.json();
       const inTok = resp.usage?.input_tokens ?? 0, outTok = resp.usage?.output_tokens ?? 0;
-      const turnCost = (inTok * INPUT_PRICE_PER_M + outTok * OUTPUT_PRICE_PER_M) / 1_000_000;
+      const turnCost = computeCost(MODEL, inTok, outTok);
       totalIn += inTok; totalOut += outTok; totalCost += turnCost;
       await supa.from("agent_turns").insert({ run_id: runId, turn_index: turnIdx, kind: "assistant", stop_reason: resp.stop_reason, content: resp.content, tool_calls: (resp.content || []).filter((b: JsonObj) => b.type === "tool_use"), input_tokens: inTok, output_tokens: outTok, cost_usd: turnCost, latency_ms: latencyMs });
       messages.push({ role: "assistant", content: resp.content });
