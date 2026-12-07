@@ -19,14 +19,13 @@
 
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { ANTHROPIC_URL, ANTHROPIC_VERSION, computeCost } from "../_shared/anthropic.ts";
 
 const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY")!;
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
 const MODEL = "claude-sonnet-4-6";
-const INPUT_PRICE_PER_M = 3.0;
-const OUTPUT_PRICE_PER_M = 15.0;
 const MAX_STALE_CASES_PER_SWEEP = 25; // safety cap on LLM calls per sweep
 
 type JsonObj = Record<string, unknown>;
@@ -73,9 +72,9 @@ Be decisive and terse. Most far-from-travel cases are benign. Reserve dispatch_e
 
 async function reasonAboutStaleCase(caseCtx: JsonObj): Promise<{ terminal: string; payload: JsonObj; inTok: number; outTok: number; cost: number }> {
   const userMsg = `Stale case flagged. Decide.\n\n${JSON.stringify(caseCtx, null, 2)}`;
-  const apiResp = await fetch("https://api.anthropic.com/v1/messages", {
+  const apiResp = await fetch(ANTHROPIC_URL, {
     method: "POST",
-    headers: { "content-type": "application/json", "x-api-key": ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
+    headers: { "content-type": "application/json", "x-api-key": ANTHROPIC_API_KEY, "anthropic-version": ANTHROPIC_VERSION },
     body: JSON.stringify({ model: MODEL, max_tokens: 1024, system: SYSTEM_PROMPT, tools: WATCHDOG_TOOLS, messages: [{ role: "user", content: userMsg }] })
   });
   if (!apiResp.ok) {
@@ -85,7 +84,7 @@ async function reasonAboutStaleCase(caseCtx: JsonObj): Promise<{ terminal: strin
   const resp = await apiResp.json();
   const inTok = resp.usage?.input_tokens ?? 0;
   const outTok = resp.usage?.output_tokens ?? 0;
-  const cost = (inTok * INPUT_PRICE_PER_M + outTok * OUTPUT_PRICE_PER_M) / 1_000_000;
+  const cost = computeCost(MODEL, inTok, outTok);
   const toolUse = (resp.content || []).find((b: JsonObj) => b.type === "tool_use");
   if (!toolUse) return { terminal: "mark_benign", payload: { reason: "no terminal chosen; defaulted benign" }, inTok, outTok, cost };
   return { terminal: toolUse.name as string, payload: (toolUse.input as JsonObj) ?? {}, inTok, outTok, cost };
