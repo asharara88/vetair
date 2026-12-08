@@ -53,7 +53,7 @@ export function buildSpecialist(params: SpecialistParams, model = SPECIALIST_TEM
     description: `${params.country_name} compliance specialist. Inherits the compliance loop with ${cc}-specific nuance.`,
     prompt_path: SPECIALIST_TEMPLATE.prompt_path,
     tools: TEMPLATE_TOOLS,
-    terminal_tools: [...SPECIALIST_TEMPLATE.terminal_tools],
+    terminal_tools: SPECIALIST_TEMPLATE.terminal_tools,
     budget: { max_turns: 8, max_input_tokens: 60_000 },
   });
 }
