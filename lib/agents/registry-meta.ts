@@ -10,7 +10,10 @@ export type AgentType =
   | "auditor"
   | "comms"
   | "synthesizer"
-  | "specialist";
+  | "specialist"
+  | "vet_network"
+  | "airline_crate"
+  | "endorsement";
 
 export type AgentTypeTone = "amber" | "go" | "ping" | "neutral";
 
@@ -35,6 +38,9 @@ export const AGENT_TYPE_ORDER: Record<AgentType, number> = {
   comms: 5,
   synthesizer: 6,
   specialist: 7,
+  vet_network: 8,
+  airline_crate: 9,
+  endorsement: 10,
 };
 
 export const AGENT_TYPE_TONE: Record<AgentType, AgentTypeTone> = {
@@ -46,6 +52,9 @@ export const AGENT_TYPE_TONE: Record<AgentType, AgentTypeTone> = {
   intake: "neutral",
   document: "neutral",
   comms: "neutral",
+  vet_network: "go",
+  airline_crate: "go",
+  endorsement: "go",
 };
 
 export const AGENT_TYPE_BLURB: Record<AgentType, string> = {
@@ -65,6 +74,12 @@ export const AGENT_TYPE_BLURB: Record<AgentType, string> = {
     "Self-extension. Compiles a parameterized template into a runtime specialist when a case opens for an uncovered country.",
   specialist:
     "Synthesized at runtime by the Synthesizer. Country-scoped compliance variant that inherits the compliance loop with a jurisdiction-specific prompt.",
+  vet_network:
+    "Matches the owner to an approved vet partner and books microchip, vaccine, titer, and endorsement procedures against the assessment's windows.",
+  airline_crate:
+    "Selects a route that respects IATA LAR, CR-82 crate sizing, species-specific carrier rules, and temperature embargoes; books cargo or in-cabin.",
+  endorsement:
+    "Times the 7–10 day endorsement window, submits the health certificate to the destination authority, tracks the courier until the stamped original is in-hand.",
 };
 
 const FALLBACK_ORDER = 99;

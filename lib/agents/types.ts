@@ -52,14 +52,24 @@ export interface AgentDefinition {
   budget: AgentBudget;
 }
 
-// Convenience: assert at module load that terminal_tools ⊆ tools.
+// Convenience: assert at module load that the tool manifest is well-formed:
+//   - tool names are unique
+//   - terminal_tools are unique and a subset of tools[]
+// Runs at import time via the validateAgent wrapper on each AgentDefinition.
 export function validateAgent(def: AgentDefinition): AgentDefinition {
-  const toolNames = new Set(def.tools.map((t) => t.name));
-  const missing = def.terminal_tools.filter((t) => !toolNames.has(t));
+  const toolNames = def.tools.map((t) => t.name);
+  const dupTools = toolNames.filter((n, i) => toolNames.indexOf(n) !== i);
+  if (dupTools.length > 0) {
+    throw new Error(`Agent "${def.name}" has duplicate tool names: ${[...new Set(dupTools)].join(", ")}`);
+  }
+  const dupTerminals = def.terminal_tools.filter((n, i) => def.terminal_tools.indexOf(n) !== i);
+  if (dupTerminals.length > 0) {
+    throw new Error(`Agent "${def.name}" has duplicate terminal_tools: ${[...new Set(dupTerminals)].join(", ")}`);
+  }
+  const known = new Set(toolNames);
+  const missing = def.terminal_tools.filter((t) => !known.has(t));
   if (missing.length > 0) {
-    throw new Error(
-      `Agent "${def.name}" lists terminal tools not present in tools[]: ${missing.join(", ")}`,
-    );
+    throw new Error(`Agent "${def.name}" lists terminal tools not present in tools[]: ${missing.join(", ")}`);
   }
   return def;
 }
