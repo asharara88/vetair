@@ -276,11 +276,13 @@ When continuing work on Vetair:
 ## 12. Session log (build progress)
 
 - **Session 1** (complete): Supabase project, 11-table schema, 37 country_rules across 5 corridor+species combos, 2 demo scripts (Sarah+Max blocked-then-resolved, James+Luna happy-path)
-- **Session 2** (in progress): Deterministic TS compliance engine + Edge Function (`compliance-evaluate`, `compliance-audit`, `demo-stream`)
-- **Session 3** (planned): Next.js UI scaffold — demo control panel, agent chatter stream, three-voice panel, WhatsApp panel
-- **Session 4** (planned): WhatsApp Business API sandbox wiring
-- **Session 5** (planned): Full end-to-end dry run + polish
+- **Session 2** (complete): Deterministic TS compliance engine + Edge Function (`compliance-evaluate`, `compliance-audit`, `demo-stream`)
+- **Session 3** (complete): Next.js UI scaffold — demo control panel, agent chatter stream, three-voice panel, WhatsApp panel
+- **Session 4** (complete): WhatsApp Business API sandbox wiring
+- **Session 5** (complete): `demo-stream` → `whatsapp-send` wiring, target-number field, real-vs-dramatized parity in UI
+- **Session 6** (complete): Execution agents online — `status_watchdog` + `exception_handler` edge functions
+- **Session 7** (complete): Post-approval fulfillment agents added to the static registry — `vet_network` (Haiku 4.5), `airline_crate` (Sonnet 4.6), `endorsement` (Sonnet 4.6). Each has a prompt in `lib/prompts/` and typed tool manifest in `lib/agents/`. `validateAgent` tightened to catch duplicate tool names.
 
 ---
 
-*Last updated: Session 1 close. Bump this date whenever you add a major section.*
+*Last updated: Session 7 close.*
