@@ -43,7 +43,7 @@ export const VET_NETWORK: AgentDefinition = validateAgent({
     {
       name: "read_case_timeline",
       description:
-        "Read earliest_legal_departure and target_date. Procedures (microchip, rabies, titer, endorsement) happen BEFORE earliest_legal_departure — earliest_legal_departure is the OUTPUT of a satisfied wait, not the start of procedure scheduling. Use target_date to back-compute per-rule prerequisite windows.",
+        "Read earliest_legal_departure and target_date. earliest_legal_departure is the OUTPUT of a satisfied wait, not a window every procedure must precede: microchip/rabies/titer usually precede it, while endorsement sits in the pre-departure window relative to target_date (which typically falls after earliest_legal_departure). Use target_date to back-compute per-rule prerequisite windows.",
       input_schema: {
         type: "object",
         properties: { case_id: { type: "string" } },
