@@ -43,7 +43,7 @@ export const VET_NETWORK: AgentDefinition = validateAgent({
     {
       name: "read_case_timeline",
       description:
-        "Read earliest_legal_departure and target_date so proposed procedure dates land inside the legal window.",
+        "Read earliest_legal_departure and target_date. Procedures (microchip, rabies, titer, endorsement) happen BEFORE earliest_legal_departure — earliest_legal_departure is the OUTPUT of a satisfied wait, not the start of procedure scheduling. Use target_date to back-compute per-rule prerequisite windows.",
       input_schema: {
         type: "object",
         properties: { case_id: { type: "string" } },
@@ -53,7 +53,7 @@ export const VET_NETWORK: AgentDefinition = validateAgent({
     {
       name: "propose_booking",
       description:
-        "Terminal: propose a vet booking. The orchestrator confirms with the owner before the appointment is committed. `procedure_dates` must sit inside earliest_legal_departure..target_date.",
+        "Terminal: propose a vet booking. The orchestrator confirms with the owner before the appointment is committed. Each `procedure_dates[].proposed_date` must precede `target_date` and sit inside its `cited_rule`'s prerequisite window (e.g. rabies on or before `target_date` minus the governing wait; endorsement inside the pre-departure window).",
       input_schema: {
         type: "object",
         properties: {
