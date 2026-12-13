@@ -127,7 +127,7 @@ export async function POST(req: NextRequest) {
 async function handleInboundMessage(
   supabase: ReturnType<typeof serviceClient>,
   msg: MetaInboundMessage,
-  contacts: { profile?: { name?: string }; wa_id?: string }[],
+  _contacts: { profile?: { name?: string }; wa_id?: string }[],
 ) {
   // Find owner by whatsapp_number (Meta sends E.164 without leading +)
   const waNumber = msg.from;
@@ -156,7 +156,7 @@ async function handleInboundMessage(
     msg.text?.body ??
     msg.image?.caption ??
     msg.document?.caption ??
-    (media ? `[${msg.type}]` : `[${msg.type}]`);
+    `[${msg.type}]`;
 
   const { data: inserted } = await supabase
     .from("comms_messages")
@@ -182,8 +182,26 @@ async function handleInboundMessage(
     .eq("whatsapp_message_id", msg.id)
     .eq("event_type", "message");
 
-  // TODO (Session 4.5): if media is present, enqueue a task_queue row for the
-  // Document Agent to run Claude Vision extraction. For now we only persist.
+  // Wake the orchestrator for known-owner, active-case inbound messages so the
+  // waiting agent (intake, comms, etc.) can continue the loop. Unknown owners
+  // and closed cases are left to a human sweep — no auto-create here until the
+  // intake-from-scratch flow is wired. Media handling (Claude Vision extract
+  // via the Document agent) still TODO; Meta signed URLs expire in ~5 min so
+  // that will need its own queue row rather than a deferred fetch.
+  if (caseId && inserted?.id) {
+    await supabase.from("orchestrator_queue").insert({
+      case_id: caseId,
+      trigger_event: "whatsapp_inbound",
+      trigger_ref: `comms:${inserted.id}`,
+      payload: {
+        comms_message_id: inserted.id,
+        whatsapp_message_id: msg.id,
+        has_media: Boolean(media),
+        message_type: msg.type,
+      },
+      state: "pending",
+    });
+  }
 }
 
 async function handleStatusUpdate(
