@@ -109,6 +109,14 @@ export default async function Architecture() {
     { label: "Comms → owner", tone: "neutral", mono: true },
   ];
 
+  const watchdogChain: { label: string; tone: "neutral" | "amber" | "go" | "ping"; mono: boolean }[] = [
+    { label: "orchestrator cycle end", tone: "neutral", mono: true },
+    { label: "Status Watchdog (sweep)", tone: "neutral", mono: false },
+    { label: "stale case flagged", tone: "neutral", mono: true },
+    { label: "Exception Handler", tone: "ping", mono: false },
+    { label: "remediation / escalation", tone: "neutral", mono: true },
+  ];
+
   return (
     <>
       <Header />
@@ -151,6 +159,28 @@ export default async function Architecture() {
             a Postgres trigger wakes the Orchestrator, the Orchestrator decides whether to
             dispatch the next agent or close the case. No external job queue — Postgres is
             the bus.
+          </p>
+        </Panel>
+
+        <Panel eyebrow="Watchdog" title="The sweep" className="mt-5">
+          <div className="overflow-x-auto pb-2">
+            <div className="flex items-center gap-2 min-w-max">
+              {watchdogChain.map((step, i) => (
+                <div key={step.label} className="flex items-center gap-2">
+                  <Pill tone={step.tone} dot={step.tone === "ping"}>
+                    <span className={step.mono ? "font-mono" : ""}>{step.label}</span>
+                  </Pill>
+                  {i < watchdogChain.length - 1 && <span className="font-mono text-ink-500">→</span>}
+                </div>
+              ))}
+            </div>
+          </div>
+          <p className="text-sm text-ink-300 leading-relaxed mt-4">
+            Off the happy path: every orchestrator cycle end fires the Status Watchdog,
+            which SQL-filters all open non-demo cases for staleness (threshold tightens
+            as the travel date approaches), then asks Sonnet to judge each stale case.
+            Genuine problems route to the Exception Handler, which emits a remediation
+            plan, requests an orchestrator re-cycle, or escalates to a human.
           </p>
         </Panel>
 

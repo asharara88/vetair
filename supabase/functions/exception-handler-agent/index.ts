@@ -26,6 +26,8 @@ const OUTPUT_PRICE_PER_M = 15.0;
 type JsonObj = Record<string, unknown>;
 const supa = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 
+const TERMINAL_TOOLS = ["emit_remediation_plan", "reroute_corridor", "request_orchestrator_cycle", "escalate_to_human", "fail_exception"] as const;
+
 const TOOLS = [
   { name: "read_case_state", description: "Read full case state before deciding. Call first.", input_schema: { type: "object", properties: {}, required: [] } },
   { name: "emit_remediation_plan", description: "TERMINAL. A concrete fix exists. Records the plan and notifies the operator.", input_schema: { type: "object", properties: { plan: { type: "string" }, steps: { type: "array", items: { type: "string" } }, requires_customer_action: { type: "boolean" } }, required: ["plan", "steps"] } },
@@ -113,8 +115,7 @@ Deno.serve(async (req: Request) => {
       await supa.from("agent_turns").insert({ run_id: runId, turn_index: turnIdx, kind: "assistant", stop_reason: resp.stop_reason, content: resp.content, tool_calls: (resp.content || []).filter((b: JsonObj) => b.type === "tool_use"), input_tokens: inTok, output_tokens: outTok, cost_usd: turnCost, latency_ms: latencyMs });
       messages.push({ role: "assistant", content: resp.content });
       const toolUses = (resp.content || []).filter((b: JsonObj) => b.type === "tool_use");
-      const terminals = ["emit_remediation_plan", "reroute_corridor", "request_orchestrator_cycle", "escalate_to_human", "fail_exception"];
-      const terminalCall = toolUses.find((t: JsonObj) => terminals.includes(t.name as string));
+      const terminalCall = toolUses.find((t: JsonObj) => (TERMINAL_TOOLS as readonly string[]).includes(t.name as string));
       if (terminalCall) { terminalTool = terminalCall.name as string; terminalPayload = terminalCall.input as JsonObj; terminalReason = `agent_chose_${terminalTool}`; break; }
       if (resp.stop_reason !== "tool_use" || toolUses.length === 0) { terminalReason = `ended_without_terminal:${resp.stop_reason}`; break; }
       turnIdx += 1;
