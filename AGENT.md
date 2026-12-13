@@ -61,7 +61,7 @@ Posts findings back to Orchestrator, which can pause a case mid-flow.
 
 ## 3. Agent roster (V1)
 
-9 agents total. Each has a dedicated file in `lib/agents/`.
+Each has a dedicated file in `lib/agents/`. The set in code is the source of truth; this table restates it.
 
 | # | Agent | Model | File | Responsibility |
 |---|---|---|---|---|
@@ -69,14 +69,19 @@ Posts findings back to Orchestrator, which can pause a case mid-flow.
 | 1 | **Intake** | Haiku 4.5 | `intake.ts` | Conversational intake via WhatsApp, captures pet + intent, one question per turn |
 | 2 | **Document** | Sonnet 4 (vision) | `document.ts` | Reads uploaded docs natively (no OCR layer), extracts structured fields with JSON schema |
 | 3 | **Compliance** | Sonnet 4 | `compliance.ts` | Primary voice in the 3-voice spine |
-| 4 | **Compliance Auditor** | Opus 4.7 | `compliance_auditor.ts` | Adversarial voice in the 3-voice spine |
-| 5 | **Vet Network** | Haiku 4.5 | `vet_network.ts` | Matches owner to approved vet; books microchip/vaccine/titer/endorsement |
-| 6 | **Airline & Crate** | Sonnet 4 | `airline_crate.ts` | IATA LAR, CR-82 sizing, route selection, temperature embargo |
-| 7 | **Endorsement** | Sonnet 4 | `endorsement.ts` | 10-day window timing, MOCCAE/APHA submission, courier tracking |
-| 8 | **Comms** | Haiku 4.5 | `comms.ts` | WhatsApp outbound, emotional awareness, citation enforcement |
-| 9 | **Audit** | Haiku 4.5 | `audit.ts` | Read-only watchdog (see §2.3) |
+| 4 | **Auditor** | Opus 4.7 | `auditor.ts` | Adversarial voice in the 3-voice spine |
+| 5 | **Comms** | Haiku 4.5 | `comms.ts` | WhatsApp outbound, emotional awareness, citation enforcement |
+| 6 | **Synthesizer** | Sonnet 4 | `synthesizer.ts` | Compiles the specialist template into a runtime `{cc}_compliance_specialist` for new corridors |
+| 7 | **Specialist** | Sonnet 4 | `specialist.ts` | Synthesized at runtime; country-scoped compliance variant |
+| 8 | **Status Watchdog** | Sonnet 4 | `status_watchdog.ts` | Portfolio-level staleness sweep; runs after every orchestrator cycle |
+| 9 | **Exception Handler** | Sonnet 4 | `exception_handler.ts` | Case-level remediation for exceptions flagged by the watchdog or any agent |
 
 Plus a **deterministic TS engine** (not an agent, a set of functions) in `lib/compliance/evaluators.ts`.
+
+Status Watchdog and Exception Handler are deployed as Supabase edge functions
+(`status-watchdog-agent`, `exception-handler-agent`). The lib/agents entries are
+the registry record the UI and the planner read; the edge function is the
+runtime.
 
 ---
 
