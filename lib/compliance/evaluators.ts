@@ -123,7 +123,7 @@ export const evalRabiesVaccine = (
   pet: Pet,
   docs: DocumentRecord[],
   rule: CountryRule,
-  caseCtx: CaseContext,
+  _case: CaseContext,
 ): Evaluation => {
   const vaxDoc = findDoc(docs, "vaccination_record");
   if (!vaxDoc) return pending("Vaccination record not yet uploaded");
